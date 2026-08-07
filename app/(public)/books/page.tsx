@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useBooks } from '@/hooks/useBooks'
 import { BookGrid } from '@/components/features/books/BookGrid'
 import { BookGridSkeleton } from '@/components/features/books/BookCardSkeleton'
@@ -16,7 +16,24 @@ export default function BooksPage() {
     sortBy: 'newest',
   })
 
-  const { data, isLoading, isError, isFetching } = useBooks(params)
+  // Search — debounced 350ms so we don't fire on every keystroke
+  const [searchInput, setSearchInput] = useState('')
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setParams((p) => ({ ...p, search: searchInput.trim() || undefined, page: 1 }))
+    }, 350)
+    return () => clearTimeout(id)
+  }, [searchInput])
+
+  // Price range — applied on blur / Enter
+  const [minInput, setMinInput] = useState('')
+  const [maxInput, setMaxInput] = useState('')
+
+  function applyPriceRange() {
+    const min = minInput !== '' ? Number(minInput) : undefined
+    const max = maxInput !== '' ? Number(maxInput) : undefined
+    setParams((p) => ({ ...p, minPrice: min, maxPrice: max, page: 1 }))
+  }
 
   function handleSort(sortBy: BooksQuery['sortBy']) {
     setParams((p) => ({ ...p, sortBy, page: 1 }))
@@ -27,6 +44,8 @@ export default function BooksPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const { data, isLoading, isError, isFetching } = useBooks(params)
+
   const sortOptions: { label: string; value: BooksQuery['sortBy'] }[] = [
     { label: 'Newest', value: 'newest' },
     { label: 'Best rated', value: 'rating' },
@@ -36,25 +55,71 @@ export default function BooksPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
-      {/* Header row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div>
-          <h1 className="font-serif text-3xl font-bold text-ink">All Books</h1>
-          {data && (
-            <p className="mt-1 text-sm text-ink-secondary">
-              {data.totalCount.toLocaleString()} title{data.totalCount !== 1 ? 's' : ''}
-            </p>
-          )}
+      {/* Header */}
+      <div className="mb-6">
+        <h1 className="font-serif text-3xl font-bold text-ink">All Books</h1>
+        {data && (
+          <p className="mt-1 text-sm text-ink-secondary">
+            {data.totalCount.toLocaleString()} title{data.totalCount !== 1 ? 's' : ''}
+          </p>
+        )}
+      </div>
+
+      {/* Filters + sort row */}
+      <div className="flex flex-col sm:flex-row gap-3 mb-8">
+        {/* Search */}
+        <div className="relative flex-1 min-w-0">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16" height="16"
+            fill="none" viewBox="0 0 24 24"
+            stroke="currentColor" strokeWidth={2}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-tertiary pointer-events-none"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
+          </svg>
+          <input
+            type="search"
+            placeholder="Search titles and descriptions…"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            className="w-full h-9 pl-9 pr-3 text-sm bg-surface-elevated border border-border rounded-md text-ink placeholder:text-ink-tertiary focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
+          />
+        </div>
+
+        {/* Price range */}
+        <div className="flex items-center gap-1.5">
+          <input
+            type="number"
+            min={0}
+            placeholder="Min $"
+            value={minInput}
+            onChange={(e) => setMinInput(e.target.value)}
+            onBlur={applyPriceRange}
+            onKeyDown={(e) => e.key === 'Enter' && applyPriceRange()}
+            className="w-24 h-9 px-2.5 text-sm bg-surface-elevated border border-border rounded-md text-ink placeholder:text-ink-tertiary focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
+          />
+          <span className="text-ink-tertiary text-sm">–</span>
+          <input
+            type="number"
+            min={0}
+            placeholder="Max $"
+            value={maxInput}
+            onChange={(e) => setMaxInput(e.target.value)}
+            onBlur={applyPriceRange}
+            onKeyDown={(e) => e.key === 'Enter' && applyPriceRange()}
+            className="w-24 h-9 px-2.5 text-sm bg-surface-elevated border border-border rounded-md text-ink placeholder:text-ink-tertiary focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
+          />
         </div>
 
         {/* Sort */}
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs text-ink-tertiary">Sort by</span>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <span className="text-xs text-ink-tertiary">Sort</span>
           {sortOptions.map(({ label, value }) => (
             <button
               key={value}
               onClick={() => handleSort(value)}
-              className={`h-8 px-3 text-xs font-medium rounded-sm border transition-colors ${
+              className={`h-9 px-3 text-xs font-medium rounded-md border transition-colors ${
                 params.sortBy === value
                   ? 'border-accent bg-accent-subtle text-accent'
                   : 'border-border text-ink-secondary hover:border-border-strong hover:text-ink bg-transparent'
@@ -88,7 +153,7 @@ export default function BooksPage() {
           <Button
             variant="secondary"
             size="sm"
-            disabled={params.page === 1}
+            disabled={!data.hasPreviousPage}
             onClick={() => handlePage((params.page ?? 1) - 1)}
           >
             Previous
@@ -99,7 +164,7 @@ export default function BooksPage() {
           <Button
             variant="secondary"
             size="sm"
-            disabled={params.page === data.totalPages}
+            disabled={!data.hasNextPage}
             onClick={() => handlePage((params.page ?? 1) + 1)}
           >
             Next

@@ -3,28 +3,14 @@ import Image from 'next/image'
 import { cn } from '@/lib/utils/cn'
 import { formatCurrency } from '@/lib/utils/format'
 import { Badge } from '@/components/ui/Badge'
-import type { Book } from '@/types/book'
+import type { BookListItem } from '@/types/book'
 
 interface BookCardProps {
-  book: Book
+  book: BookListItem
   className?: string
 }
 
-function StarRating({ rating }: { rating: number }) {
-  return (
-    <span className="flex items-center gap-1">
-      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" className="text-warning">
-        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-      </svg>
-      <span className="text-xs font-medium text-ink-secondary">{rating.toFixed(1)}</span>
-    </span>
-  )
-}
-
 export function BookCard({ book, className }: BookCardProps) {
-  const stockStatus =
-    book.stock === 0 ? 'out' : book.stock <= 5 ? 'low' : 'in'
-
   return (
     <Link
       href={`/books/${book.id}`}
@@ -36,7 +22,7 @@ export function BookCard({ book, className }: BookCardProps) {
       )}
     >
       {/* Cover */}
-      <div className="relative aspect-[2/3] bg-surface-muted overflow-hidden">
+      <div className="relative aspect-2/3 bg-surface-muted overflow-hidden">
         {book.coverImageUrl ? (
           <Image
             src={book.coverImageUrl}
@@ -52,7 +38,7 @@ export function BookCard({ book, className }: BookCardProps) {
             </svg>
           </div>
         )}
-        {stockStatus === 'out' && (
+        {!book.inStock && (
           <div className="absolute inset-0 bg-surface-elevated/70 flex items-center justify-center">
             <Badge variant="error">Out of stock</Badge>
           </div>
@@ -61,17 +47,14 @@ export function BookCard({ book, className }: BookCardProps) {
 
       {/* Info */}
       <div className="flex flex-col gap-1 p-3 flex-1">
-        <p className="text-xs text-ink-tertiary truncate">{book.author.name}</p>
+        <p className="text-xs text-ink-tertiary truncate">{book.author}</p>
         <h3 className="text-sm font-medium text-ink leading-snug line-clamp-2 group-hover:text-accent transition-colors">
           {book.title}
         </h3>
         <div className="flex items-center justify-between mt-auto pt-2">
           <span className="text-sm font-semibold text-ink">{formatCurrency(book.price)}</span>
-          <StarRating rating={book.rating} />
+          <span className="text-xs text-ink-tertiary">{book.genre}</span>
         </div>
-        {stockStatus === 'low' && (
-          <Badge variant="warning" className="self-start mt-1">Only {book.stock} left</Badge>
-        )}
       </div>
     </Link>
   )
