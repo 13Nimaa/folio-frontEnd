@@ -9,25 +9,25 @@ import type { LoginCredentials, RegisterCredentials } from '@/types/auth'
 export function useAuth() {
   const router = useRouter()
   const queryClient = useQueryClient()
-  const { user, isAuthenticated, isHydrating, setAuth, clearAuth } = useAuthStore()
+  const { user, isAuthenticated, isHydrating, refreshToken, setAuth, clearAuth } = useAuthStore()
 
   async function login(credentials: LoginCredentials): Promise<void> {
-    const { user, accessToken } = await apiLogin(credentials)
-    setAuth(user, accessToken)
+    const { user, accessToken, refreshToken } = await apiLogin(credentials)
+    setAuth(user, accessToken, refreshToken)
     router.push('/')
     router.refresh()
   }
 
   async function register(credentials: RegisterCredentials): Promise<void> {
-    const { user, accessToken } = await apiRegister(credentials)
-    setAuth(user, accessToken)
+    const { user, accessToken, refreshToken } = await apiRegister(credentials)
+    setAuth(user, accessToken, refreshToken)
     router.push('/')
     router.refresh()
   }
 
   async function logout(): Promise<void> {
     try {
-      await apiLogout()
+      await apiLogout(refreshToken ?? '')
     } finally {
       clearAuth()
       queryClient.clear()

@@ -40,6 +40,11 @@ apiClient.interceptors.response.use(
     const original = error.config as InternalAxiosRequestConfig & { _retry?: boolean }
     if (error.response?.status !== 401 || original._retry) return Promise.reject(error)
 
+    // Only attempt refresh when the user is authenticated and has a refresh token.
+    // If they were never logged in, a 401 is just an auth error — don't touch the store.
+    const { isAuthenticated, refreshToken } = useAuthStore.getState()
+    if (!isAuthenticated || !refreshToken) return Promise.reject(error)
+
     if (isRefreshing) {
       return new Promise<string>((resolve, reject) => queue.push({ resolve, reject }))
         .then((token) => {
@@ -51,7 +56,7 @@ apiClient.interceptors.response.use(
     original._retry = true
     isRefreshing = true
     try {
-      const { data } = await rawClient.post<{ accessToken: string }>('/auth/refresh')
+      const { data } = await rawClient.post<{ accessToken: string }>('/auth/refresh', { refreshToken })
       useAuthStore.getState().setAccessToken(data.accessToken)
       flushQueue(null, data.accessToken)
       original.headers.Authorization = `Bearer ${data.accessToken}`

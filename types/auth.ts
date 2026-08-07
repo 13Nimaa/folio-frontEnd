@@ -29,6 +29,4 @@ export interface AuthResponse {
 
 export interface RefreshResponse {
   accessToken: string
-  /** Returned when the backend rotates the refresh token */
-  refreshToken?: string
 }

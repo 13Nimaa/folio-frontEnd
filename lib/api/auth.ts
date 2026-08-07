@@ -25,7 +25,10 @@ export async function logout(refreshToken:string): Promise<void> {
 }
 
 export async function refreshToken(): Promise<RefreshResponse> {
-  const { data } = await rawClient.post<RefreshResponse>('/auth/refresh')
+  const storedRefreshToken = useAuthStore.getState().refreshToken
+  const { data } = await rawClient.post<RefreshResponse>('/auth/refresh', {
+    refreshToken: storedRefreshToken,
+  })
   return data
 }
 
@@ -35,15 +38,5 @@ export async function getMe(): Promise<User> {
   return data
 }
 
-/** Called once on app boot — silently re-establishes session from httpOnly cookie */
-export async function hydrateSession(): Promise<AuthResponse | null> {
-  try {
-    const { accessToken } = await refreshToken()
-    // Store the token so getMe() interceptor can use it
-    useAuthStore.getState().setAccessToken(accessToken)
-    const user = await getMe()
-    return { accessToken, user }
-  } catch {
-    return null
-  }
-}
+
+
