@@ -23,9 +23,9 @@ export function BookCard({ book, className }: BookCardProps) {
     >
       {/* Cover */}
       <div className="relative aspect-2/3 bg-surface-muted overflow-hidden">
-        {book.coverImageUrl ? (
+        {book.coverImage ? (
           <Image
-            src={book.coverImageUrl}
+            src={book.coverImage}
             alt={`Cover of ${book.title}`}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
@@ -38,11 +38,11 @@ export function BookCard({ book, className }: BookCardProps) {
             </svg>
           </div>
         )}
-        {!book.inStock && (
+        {/* {!book.inStock && (
           <div className="absolute inset-0 bg-surface-elevated/70 flex items-center justify-center">
             <Badge variant="error">Out of stock</Badge>
           </div>
-        )}
+        )} */}
       </div>
 
       {/* Info */}

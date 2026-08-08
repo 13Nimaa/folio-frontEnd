@@ -39,7 +39,7 @@ export interface BookListItem {
   author: string
   genre: string
   price: number
-  coverImageUrl: string
+  coverImage: string
   inStock: boolean
 }
 
@@ -56,15 +56,14 @@ export interface AuthorListItem {
 export interface CreateBookDto {
   title: string
   description: string
-  price: number
+  price: null | number
   publishedDate: string   // ISO date string "YYYY-MM-DD"
-  isbn?: string
+
   language?: string
-  pages?: number
-  stockQuantity: number
-  coverImageUrl?: string
+
+  CoverImage?: string
   genreId: number
-  authorId: string
+  Author: string
 }
 
 export interface BooksQuery {
