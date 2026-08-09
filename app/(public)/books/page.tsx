@@ -1,7 +1,9 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useBooks } from '@/hooks/useBooks'
+import { useGenres } from '@/hooks/useGenres'
 import { BookGrid } from '@/components/features/books/BookGrid'
 import { BookGridSkeleton } from '@/components/features/books/BookCardSkeleton'
 import { Button } from '@/components/ui/Button'
@@ -10,11 +12,27 @@ import type { BooksQuery } from '@/types/book'
 const PAGE_SIZE = 20
 
 export default function BooksPage() {
+  return (
+    <Suspense>
+      <BooksPageContent />
+    </Suspense>
+  )
+}
+
+function BooksPageContent() {
+  const searchParams = useSearchParams()
+  const urlGenreId = Number(searchParams.get('genreId')) || undefined
+
   const [params, setParams] = useState<BooksQuery>({
     page: 1,
     pageSize: PAGE_SIZE,
     sortBy: 'newest',
   })
+
+  // Genre from ?genreId= (category links) — applied on mount and on URL change
+  useEffect(() => {
+    setParams((p) => (p.genreId === urlGenreId ? p : { ...p, genreId: urlGenreId, page: 1 }))
+  }, [urlGenreId])
 
   // Search — debounced 350ms so we don't fire on every keystroke
   const [searchInput, setSearchInput] = useState('')
@@ -45,6 +63,9 @@ export default function BooksPage() {
   }
 
   const { data, isLoading, isError, isFetching } = useBooks(params)
+
+  const { data: genres } = useGenres()
+  const activeGenre = params.genreId ? genres?.find((g) => g.id === params.genreId) : undefined
 
   const sortOptions: { label: string; value: BooksQuery['sortBy'] }[] = [
     { label: 'Newest', value: 'newest' },
@@ -132,6 +153,20 @@ export default function BooksPage() {
       </div>
 
       {/* Grid */}
+      {activeGenre && (
+        <div className="-mt-4 mb-6">
+          <span className="inline-flex items-center gap-2 h-8 px-3 text-xs font-medium text-accent bg-accent-subtle border border-accent rounded-md">
+            Genre: {activeGenre.name}
+            <button
+              onClick={() => setParams((p) => ({ ...p, genreId: undefined, page: 1 }))}
+              className="hover:text-accent-hover"
+              aria-label="Clear genre filter"
+            >
+              ✕
+            </button>
+          </span>
+        </div>
+      )}
       {isError ? (
         <div className="py-20 text-center">
           <p className="text-ink-secondary text-sm">Failed to load books. Please try again.</p>

@@ -46,6 +46,8 @@ export interface BookListItem {
 export interface Genre {
   id: number
   name: string
+  /** Optional — set when the backend serves genre artwork. Frontend falls back to local art. */
+  imageUrl?: string
 }
 
 export interface AuthorListItem {
@@ -58,9 +60,7 @@ export interface CreateBookDto {
   description: string
   price: null | number
   publishedDate: string   // ISO date string "YYYY-MM-DD"
-
   language?: string
-
   CoverImage?: string
   genreId: number
   Author: string
