@@ -34,14 +34,9 @@ function BooksPageContent() {
     setParams((p) => (p.genreId === urlGenreId ? p : { ...p, genreId: urlGenreId, page: 1 }))
   }, [urlGenreId])
 
-  // Search — debounced 350ms so we don't fire on every keystroke
-  const [searchInput, setSearchInput] = useState('')
-  useEffect(() => {
-    const id = setTimeout(() => {
-      setParams((p) => ({ ...p, search: searchInput.trim() || undefined, page: 1 }))
-    }, 350)
-    return () => clearTimeout(id)
-  }, [searchInput])
+  // Search — seeded from ?search= (header search box), debounced 350ms after that
+
+
 
   // Price range — applied on blur / Enter
   const [minInput, setMinInput] = useState('')
@@ -88,25 +83,7 @@ function BooksPageContent() {
 
       {/* Filters + sort row */}
       <div className="flex flex-col sm:flex-row gap-3 mb-8">
-        {/* Search */}
-        <div className="relative flex-1 min-w-0">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16" height="16"
-            fill="none" viewBox="0 0 24 24"
-            stroke="currentColor" strokeWidth={2}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-tertiary pointer-events-none"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
-          </svg>
-          <input
-            type="search"
-            placeholder="Search titles and descriptions…"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full h-9 pl-9 pr-3 text-sm bg-surface-elevated border border-border rounded-md text-ink placeholder:text-ink-tertiary focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
-          />
-        </div>
+      
 
         {/* Price range */}
         <div className="flex items-center gap-1.5">

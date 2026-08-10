@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { SESSION_COOKIE, ROLE_COOKIE } from '@/lib/auth/session-cookies'
 
 const USER_ROUTES = ['/profile', '/cart', '/wishlist', '/checkout', '/orders']
 const ADMIN_ROUTES = ['/admin']
@@ -8,10 +9,12 @@ const AUTH_ROUTES = ['/login', '/register']
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // The ASP.NET backend sets 'refresh_token' (httpOnly) and 'user_role' (readable)
-  // alongside each other — middleware uses these as lightweight session signals.
-  const hasSession = request.cookies.has('refresh_token')
-  const userRole = request.cookies.get('user_role')?.value
+  // The backend returns tokens in the JSON body and sets no cookies, so the
+  // client writes these session-signal cookies after login (see
+  // lib/auth/session-cookies.ts). This is an optimistic UX gate only — real
+  // authorization happens on the API via the Bearer token.
+  const hasSession = request.cookies.has(SESSION_COOKIE)
+  const userRole = request.cookies.get(ROLE_COOKIE)?.value
 
   // Already authenticated → keep away from auth pages
   if (AUTH_ROUTES.some((p) => pathname.startsWith(p)) && hasSession) {

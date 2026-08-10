@@ -8,7 +8,6 @@ export function UserMenu() {
   const { user, isAuthenticated, isHydrating, logout } = useAuth()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-console.log(user);
 
   // Close on outside click
   useEffect(() => {
@@ -39,9 +38,14 @@ console.log(user);
   return (
     <div ref={ref} className="relative">
       <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-2 group">
-        <span className="w-8 h-8 rounded-full bg-accent text-white text-xs font-semibold flex items-center justify-center">
-          {initials}
-        </span>
+        {user?.profileImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={user.profileImage} alt={user.name} className="w-8 h-8 rounded-full object-cover" />
+        ) : (
+          <span className="w-8 h-8 rounded-full bg-accent text-white text-xs font-semibold flex items-center justify-center">
+            {initials}
+          </span>
+        )}
         <span className="hidden md:block text-sm font-medium text-ink group-hover:text-accent transition-colors">
           {user?.name.split(' ')[0]}
         </span>
