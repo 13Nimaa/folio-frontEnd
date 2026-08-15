@@ -2,15 +2,15 @@ import { create } from 'zustand'
 import type { Book } from '@/types/book'
 
 export interface CartItem {
-  book: Pick<Book, 'id' | 'title' | 'price' | 'coverImageUrl' | 'author' | 'stock'>
+  book: Pick<Book, 'id' | 'title' | 'price' | 'coverImage' | 'author' | 'stock'>
   quantity: number
 }
 
 interface CartState {
   items: CartItem[]
   addItem: (book: CartItem['book'], quantity?: number) => void
-  removeItem: (bookId: string) => void
-  updateQuantity: (bookId: string, quantity: number) => void
+  removeItem: (bookId: number) => void
+  updateQuantity: (bookId: number, quantity: number) => void
   clearCart: () => void
   itemCount: () => number
   total: () => number

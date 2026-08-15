@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, useRef, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { useGenres } from "@/hooks/useGenres";
+import { useBook, useUpdateBook } from "@/hooks/useBooks";
 import { createBook } from "@/lib/api/books";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-import type { CreateBookDto } from "@/types/book";
+import type { CreateBookDto, Book } from "@/types/book";
 import type { AxiosError } from "axios";
 
 const INITIAL: CreateBookDto = {
@@ -21,6 +23,11 @@ const INITIAL: CreateBookDto = {
   Author: "",
 };
 
+interface AddBookFormProps {
+  bookId?: string;
+  editMode?: boolean;
+}
+
 function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -30,13 +37,46 @@ function readFileAsDataUrl(file: File): Promise<string> {
   });
 }
 
-export function AddBookForm() {
-  const { data: genres, isLoading: genresLoading } = useGenres();
+function getInitialFromBook(book: Book, genres: { id: number; name: string }[]): CreateBookDto {
+  const matchedGenre = genres.find(
+    (g) => g.name.toLowerCase() === book.genre.toLowerCase()
+  );
+  const rawDate = "publishedDate" in book ? (book as { publishedDate?: string }).publishedDate : book.publishedAt;
+  const publishedDate = typeof rawDate === "string" ? rawDate.split("T")[0] : "";
+  return {
+    title: book.title,
+    description: book.description,
+    price: book.price,
+    publishedDate,
+    language: book.language || "",
+    CoverImage: book.coverImage || "",
+    genreId: matchedGenre?.id ?? 0,
+    Author: book.author,
+  };
+}
 
-  const [form, setForm] = useState<CreateBookDto>(INITIAL);
-  console.log(form);
-  
-  const [coverPreview, setCoverPreview] = useState<string>("");
+function AddBookFormInner({
+  editMode,
+  bookId,
+  existingBook,
+}: {
+  editMode: boolean;
+  bookId?: string;
+  existingBook?: Book;
+}) {
+  const router = useRouter();
+  const { data: genres, isLoading: genresLoading } = useGenres();
+  const updateBookMutation = useUpdateBook();
+
+  const [form, setForm] = useState<CreateBookDto>(() => {
+    if (editMode && existingBook && genres) {
+      return getInitialFromBook(existingBook, genres);
+    }
+    return INITIAL;
+  });
+  const [coverPreview, setCoverPreview] = useState<string>(
+    editMode && existingBook?.coverImage ? existingBook.coverImage : ""
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -73,12 +113,24 @@ export function AddBookForm() {
     setError(null);
     setLoading(true);
     try {
-      await createBook({
-        ...form,
-        language: form.language || undefined,
-        CoverImage: form.CoverImage || undefined,
-      });
-      // router.push(`/books/${book.id}`)
+      if (editMode && bookId) {
+        await updateBookMutation.mutateAsync({
+          id: Number(bookId),
+          dto: {
+            ...form,
+            language: form.language || undefined,
+            CoverImage: form.CoverImage || undefined,
+          },
+        });
+        router.push(`/books/${bookId}`);
+      } else {
+        const book = await createBook({
+          ...form,
+          language: form.language || undefined,
+          CoverImage: form.CoverImage || undefined,
+        });
+        router.push(`/books/${book.id}`);
+      }
     } catch (err) {
       const axiosErr = err as AxiosError<{ detail?: string; title?: string }>;
       setError(
@@ -178,7 +230,7 @@ export function AddBookForm() {
           <Input
             label="Price ($)"
             type="number"
-            // step={0.01}
+            value={form.price ?? ""}
             onChange={(e) => set("price", Number(e.target.value))}
             required
           />
@@ -271,12 +323,47 @@ export function AddBookForm() {
 
       <Button
         type="submit"
-        loading={loading}
+        loading={loading || updateBookMutation.isPending}
         size="lg"
         className="w-full sm:w-auto self-end"
       >
-        Publish book
+        {editMode ? "Update book" : "Publish book"}
       </Button>
     </form>
+  );
+}
+
+export function AddBookForm({ bookId, editMode = false }: AddBookFormProps) {
+  const { data: existingBook, isLoading: bookLoading } = useBook(
+    editMode && bookId ? Number(bookId) : 0
+  );
+  const { data: genres, isLoading: genresLoading } = useGenres();
+
+  if (editMode && (bookLoading || genresLoading)) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="text-sm text-ink-secondary">Loading book details...</div>
+      </div>
+    );
+  }
+
+  if (editMode && !existingBook) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 gap-4">
+        <p className="text-sm text-ink-secondary">Book not found.</p>
+        <Button variant="secondary" onClick={() => window.history.back()}>
+          Back to Books
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <AddBookFormInner
+      key={editMode && bookId ? `edit-${bookId}-${genres?.length ?? 0}` : "add"}
+      editMode={editMode}
+      bookId={bookId}
+      existingBook={existingBook}
+    />
   );
 }

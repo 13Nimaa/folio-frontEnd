@@ -59,6 +59,7 @@ export function UserMenu() {
           </div>
           <nav className="py-1">
             <Link href="/profile" onClick={() => setOpen(false)} className="block px-3 py-2 text-sm text-ink-secondary hover:text-ink hover:bg-surface-muted transition-colors">Profile</Link>
+            <Link href="/books/my" onClick={() => setOpen(false)} className="block px-3 py-2 text-sm text-ink-secondary hover:text-ink hover:bg-surface-muted transition-colors">My Books</Link>
             <Link href="/orders" onClick={() => setOpen(false)} className="block px-3 py-2 text-sm text-ink-secondary hover:text-ink hover:bg-surface-muted transition-colors">Orders</Link>
             <Link href="/wishlist" onClick={() => setOpen(false)} className="block px-3 py-2 text-sm text-ink-secondary hover:text-ink hover:bg-surface-muted transition-colors">Wishlist</Link>
             {user!.role === 'Admin' && (
