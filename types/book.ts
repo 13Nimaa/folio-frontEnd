@@ -25,7 +25,7 @@ export interface Book {
   category: Category;
   rating: number;
   reviewCount: number;
-  stock: number;
+  StockQuantity: number;
   isbn?: string;
   publishedAt?: string;
   language?: string;
@@ -87,6 +87,7 @@ export interface CreateBookDto {
   CoverImage?: string;
   genreId: number;
   Author: string;
+  StockQuantity: number,
 }
 
 export type UpdateBookDto = Partial<CreateBookDto>

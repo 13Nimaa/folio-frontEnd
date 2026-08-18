@@ -62,7 +62,7 @@ export function BookDetails({ bookId }: BookDetailsProps) {
 
   if (!book) return null
 
-  const outOfStock = book.stock <= 0
+  const outOfStock = book.StockQuantity <= 0
 
   function handleAddToCart() {
     if (!book || outOfStock) return
@@ -160,7 +160,7 @@ export function BookDetails({ bookId }: BookDetailsProps) {
             <span className="text-3xl font-bold tracking-tight text-ink">
               {formatCurrency(book.price)}
             </span>
-            <StockBadge stock={book.stock} />
+            <StockBadge stock={book.StockQuantity} />
           </motion.div>
 
           {/* Purchase controls */}
@@ -179,8 +179,8 @@ export function BookDetails({ bookId }: BookDetailsProps) {
                 {quantity}
               </span>
               <button
-                onClick={() => setQuantity((q) => Math.min(book.stock, q + 1))}
-                disabled={outOfStock || quantity >= book.stock}
+                onClick={() => setQuantity((q) => Math.min(book.StockQuantity, q + 1))}
+                disabled={outOfStock || quantity >= book.StockQuantity}
                 aria-label="Increase quantity"
                 className="flex h-full w-10 items-center justify-center text-ink-secondary transition-colors hover:text-ink disabled:opacity-40 disabled:pointer-events-none"
               >

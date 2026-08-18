@@ -21,6 +21,7 @@ const INITIAL: CreateBookDto = {
   CoverImage: "",
   genreId: 0,
   Author: "",
+  StockQuantity: 0,
 };
 
 interface AddBookFormProps {
@@ -52,6 +53,7 @@ function getInitialFromBook(book: Book, genres: { id: number; name: string }[]):
     CoverImage: book.coverImage || "",
     genreId: matchedGenre?.id ?? 0,
     Author: book.author,
+    StockQuantity: book.StockQuantity,
   };
 }
 
@@ -232,6 +234,13 @@ function AddBookFormInner({
             type="number"
             value={form.price ?? ""}
             onChange={(e) => set("price", Number(e.target.value))}
+            required
+          />
+          <Input
+            label="Stock Quantity"
+            type="number"
+            value={form.StockQuantity ?? ""}
+            onChange={(e) => set("StockQuantity", Number(e.target.value))}
             required
           />
         

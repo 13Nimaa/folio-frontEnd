@@ -2,17 +2,13 @@
 
 import Link from 'next/link'
 import { useCartStore } from '@/store/cart.store'
-import { useUIStore } from '@/store/ui.store'
 
 export function CartIcon() {
-  const { itemCount, toggleCartDrawer } = {
-    itemCount: useCartStore((s) => s.itemCount()),
-    toggleCartDrawer: useUIStore((s) => s.toggleCartDrawer),
-  }
+  const itemCount = useCartStore((s) => s.itemCount())
 
   return (
-    <button
-      onClick={toggleCartDrawer}
+    <Link
+      href="/cart"
       aria-label={`Cart — ${itemCount} item${itemCount !== 1 ? 's' : ''}`}
       className="relative flex items-center justify-center w-9 h-9 text-ink-secondary hover:text-ink transition-colors"
     >
@@ -24,6 +20,6 @@ export function CartIcon() {
           {itemCount > 99 ? '99+' : itemCount}
         </span>
       )}
-    </button>
+    </Link>
   )
 }
