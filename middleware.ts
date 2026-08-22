@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { SESSION_COOKIE, ROLE_COOKIE } from '@/lib/auth/session-cookies'
 
-const USER_ROUTES = ['/profile', '/cart', '/wishlist', '/checkout', '/orders', '/books/my']
+const USER_ROUTES = ['/profile', '/cart', '/wishlist', '/checkout', '/orders', '/books/my', '/chat']
 const ADMIN_ROUTES = ['/admin']
 const AUTH_ROUTES = ['/login', '/register']
 

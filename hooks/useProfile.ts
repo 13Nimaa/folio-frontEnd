@@ -20,7 +20,8 @@ export function useProfile() {
     const stored = useAuthStore.getState().user
     if (
       stored &&
-      (stored.name !== query.data.name ||
+      (stored.id !== query.data.id ||
+        stored.name !== query.data.name ||
         stored.profileImage !== query.data.profileImage ||
         stored.role !== query.data.role)
     ) {

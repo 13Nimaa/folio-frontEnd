@@ -14,6 +14,14 @@ export function formatDate(dateString: string): string {
   }).format(new Date(dateString))
 }
 
+/** Local wall-clock time (e.g. "2:14 PM"). Converts a UTC string via Date. */
+export function formatTime(dateString: string): string {
+  return new Intl.DateTimeFormat('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(new Date(dateString))
+}
+
 export function formatRelativeDate(dateString: string): string {
   const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
   const diff = (new Date(dateString).getTime() - Date.now()) / 1000
