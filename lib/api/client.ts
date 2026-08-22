@@ -56,8 +56,17 @@ apiClient.interceptors.response.use(
     original._retry = true
     isRefreshing = true
     try {
-      const { data } = await rawClient.post<{ accessToken: string }>('/auth/refresh', { refreshToken })
+      // Backend rotates refresh tokens: the old one is revoked and a new one
+      // returned. Storing only the access token here would hard-log the user
+      // out at the next access-token expiry.
+      const { data } = await rawClient.post<{ accessToken: string; refreshToken: string }>(
+        '/auth/refresh',
+        { refreshToken },
+      )
       useAuthStore.getState().setAccessToken(data.accessToken)
+      if (data.refreshToken) {
+        useAuthStore.getState().setRefreshToken(data.refreshToken)
+      }
       flushQueue(null, data.accessToken)
       original.headers.Authorization = `Bearer ${data.accessToken}`
       return apiClient(original)
