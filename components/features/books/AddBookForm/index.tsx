@@ -42,7 +42,7 @@ function getInitialFromBook(book: Book, genres: { id: number; name: string }[]):
   const matchedGenre = genres.find(
     (g) => g.name.toLowerCase() === book.genre.toLowerCase()
   );
-  const rawDate = "publishedDate" in book ? (book as { publishedDate?: string }).publishedDate : book.publishedAt;
+  const rawDate = book.publishedDate;
   const publishedDate = typeof rawDate === "string" ? rawDate.split("T")[0] : "";
   return {
     title: book.title,
@@ -53,7 +53,7 @@ function getInitialFromBook(book: Book, genres: { id: number; name: string }[]):
     CoverImage: book.coverImage || "",
     genreId: matchedGenre?.id ?? 0,
     Author: book.author,
-    StockQuantity: book.StockQuantity,
+    StockQuantity: book.stockQuantity,
   };
 }
 

@@ -70,7 +70,7 @@ export function BookDetails({ bookId }: BookDetailsProps) {
 
   if (!book) return null
 
-  const outOfStock = book.StockQuantity <= 0
+  const outOfStock = book.stockQuantity <= 0
 
   function handleAddToCart() {
     if (!book || outOfStock) return
@@ -152,7 +152,6 @@ export function BookDetails({ bookId }: BookDetailsProps) {
         <motion.div variants={container} initial="hidden" animate="show" className="min-w-0">
           <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-2">
             <Badge variant="outline">{book.genre ?? 'Uncategorised'}</Badge>
-            {book.isbn && <Badge>ISBN {book.isbn}</Badge>}
           </motion.div>
 
           <motion.h1
@@ -180,7 +179,7 @@ export function BookDetails({ bookId }: BookDetailsProps) {
             <span className="text-3xl font-bold tracking-tight text-ink">
               {formatCurrency(book.price)}
             </span>
-            <StockBadge stock={book.StockQuantity} />
+            <StockBadge stock={book.stockQuantity} />
           </motion.div>
 
           {/* Purchase controls */}
@@ -199,8 +198,8 @@ export function BookDetails({ bookId }: BookDetailsProps) {
                 {quantity}
               </span>
               <button
-                onClick={() => setQuantity((q) => Math.min(book.StockQuantity, q + 1))}
-                disabled={outOfStock || quantity >= book.StockQuantity}
+                onClick={() => setQuantity((q) => Math.min(book.stockQuantity, q + 1))}
+                disabled={outOfStock || quantity >= book.stockQuantity}
                 aria-label="Increase quantity"
                 className="flex h-full w-10 items-center justify-center text-ink-secondary transition-colors hover:text-ink disabled:opacity-40 disabled:pointer-events-none"
               >
@@ -288,9 +287,7 @@ export function BookDetails({ bookId }: BookDetailsProps) {
             className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border "
           >
             <Detail label="Language" value={book.language} />
-            {/* <Detail label="Pages" value={book.pages != null ? String(book.pages) : undefined} /> */}
-            <Detail label="Published" value={book.publishedAt ? formatDate(book.publishedAt) : undefined} />
-            {/* <Detail label="ISBN" value={book.isbn} /> */}
+            <Detail label="Published" value={book.publishedDate ? formatDate(book.publishedDate) : undefined} />
           </motion.div>
 
           {/* Author card */}

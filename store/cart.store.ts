@@ -3,7 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import type { Book } from '@/types/book'
 
 export interface CartItem {
-  book: Pick<Book, 'id' | 'title' | 'price' | 'coverImage' | 'author' | 'StockQuantity'>
+  book: Pick<Book, 'id' | 'title' | 'price' | 'coverImage' | 'author' | 'stockQuantity'>
   quantity: number
 }
 
@@ -54,7 +54,7 @@ export const useCartStore = create<CartState>()(
             return {
               items: state.items.map((i) =>
                 i.book.id === book.id
-                  ? { ...i, quantity: Math.min(i.quantity + quantity, book.StockQuantity) }
+                  ? { ...i, quantity: Math.min(i.quantity + quantity, book.stockQuantity) }
                   : i,
               ),
             }

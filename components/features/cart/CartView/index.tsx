@@ -236,7 +236,7 @@ function CartRow({
               <button
                 type="button"
                 onClick={() => onUpdateQuantity(quantity + 1)}
-                disabled={book.StockQuantity !== undefined && quantity >= book.StockQuantity}
+                disabled={book.stockQuantity !== undefined && quantity >= book.stockQuantity}
                 aria-label={`Increase quantity of ${book.title}`}
                 className="flex h-full w-9 items-center justify-center text-ink-secondary transition-colors hover:text-ink disabled:pointer-events-none disabled:opacity-40"
               >

@@ -16,33 +16,27 @@ export interface Category {
 export interface Book {
   id: number;
   title: string;
-  slug: string;
   description: string;
   price: number;
   coverImage: string;
   author: string;
   genre: string;
-  category: Category;
-  rating: number;
-  reviewCount: number;
-  StockQuantity: number;
-  isbn?: string;
-  publishedAt?: string;
+  publishedDate: string;
   language?: string;
-  pages?: number;
+  stockQuantity: number;
+  rating: number;
   isInWishlist?: boolean;
 }
 export interface WishListItem {
   bookId: number;
   title: string;
+  author: string;
   genre: string;
   coverImage: string;
   description: string;
   price: number;
-  publishedAt?: string;
-  addedAt: string
-  author: string;
-
+  publishedDate: string;
+  addedAt: string;
 }
 
 /** Matches UserBookDto returned by GET /user/books */
@@ -57,13 +51,13 @@ export interface UserBook {
 
 /** Matches BookListDto returned by GET /books */
 export interface BookListItem {
-  id: string;
+  id: number;
   title: string;
   author: string;
   genre: string;
   price: number;
   coverImage: string;
-  inStock: boolean;
+  stockQuantity: number;
 }
 
 export interface Genre {
