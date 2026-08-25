@@ -13,9 +13,15 @@ import type { Message } from '@/types/chat'
  *
  * The hub URL is derived from the same base URL the REST client uses
  * (NEXT_PUBLIC_API_URL or the localhost fallback in lib/api/client.ts) so the
- * realtime layer talks to the same backend as the REST layer.
+ * realtime layer talks to the same backend as the REST layer. Trailing
+ * slashes are stripped — unlike axios (which normalizes joins), string
+ * interpolation here would otherwise produce "//hubs/chat".
  */
-const HUB_URL = `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api'}/hubs/chat`
+const API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5097'
+).replace(/\/+$/, '')
+
+const HUB_URL = `${API_BASE}/hubs/chat`
 
 type MessageHandler = (message: Message) => void
 
